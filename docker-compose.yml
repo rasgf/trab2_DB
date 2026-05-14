@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis_db
+    ports:
+      - "6379:6379"
+    networks:
+      - app_network
+
+  api:
+    build: ./api
+    container_name: fastapi_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    networks:
+      - app_network
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+
+  worker:
+    build: ./worker
+    container_name: redis_worker
+    depends_on:
+      - redis
+    networks:
+      - app_network
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+
+networks:
+  app_network:
+    driver: bridge
